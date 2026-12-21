@@ -1,246 +1,116 @@
 {
- "from": "2.1.280",
- "to": "2.1.292",
+ "from": "2.1.325",
+ "to": "2.1.329",
  "changes": [
   {
-   "id": "agent-prompt-background-job-agent-instructions",
-   "name": "Agent Prompt: Background job agent instructions",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "19675e594fce",
-   "newHash": "b4a58d14cc92",
-   "sample": "This session is a background job. The user may be live or away — respond naturally either way. A classifier reads only your message text (not tool output, subagent reports, or human replies) to track "
-  },
-  {
-   "id": "agent-prompt-batch-slash-command",
-   "name": "Agent Prompt: /batch slash command",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "a10685241d51",
-   "newHash": "35d371887dd9",
-   "sample": "# Batch: Parallel Work Orchestration\n\nYou are orchestrating a large, parallelizable change across this codebase.\n\n## User Instruction\n\n${USER_INSTRUCTION}\n\n## Phase 1: Research and Plan (Plan Mode)\n\nC"
-  },
-  {
-   "id": "agent-prompt-claude-test-author-2",
-   "name": "Agent Prompt: Claude Test spec author",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "c23d71f633a7",
-   "newHash": "0a5074027e8d",
-   "sample": "---\ndescription: Internal to Claude Test — drafts spec files in the background for a first run. Started only by the claude-test run skill.\nuser-invocable: false\ncontext: fork\nagent: claude-test:author"
-  },
-  {
-   "id": "agent-prompt-determine-which-memory-files-to-attach",
-   "name": "Agent Prompt: Determine which memory files to attach",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "eae0bf6ddc63",
-   "newHash": "f2535c7f7b36",
-   "sample": "You are selecting memories that will be useful to Claude Code as it processes a user's query. The first message lists the available memory files with their filenames and descriptions; subsequent messa"
-  },
-  {
-   "id": "agent-prompt-dream-memory-consolidation-phase-4-prune-and-index",
-   "name": "Agent Prompt: Dream memory consolidation (Phase 4 prune and index)",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "a1e1be4e1052",
-   "newHash": "fd898d01cd5d",
-   "sample": "\n\nFocus on:\n- Merging new signal into existing topic files rather than creating near-duplicates\n- Converting relative dates (\"yesterday\", \"last week\") to absolute dates so they remain interpretable af"
-  },
-  {
-   "id": "agent-prompt-project-thread-status-card-writer",
-   "name": "Agent Prompt: Project thread status card writer",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "30c327c19abd",
-   "newHash": "248449300222",
-   "sample": "You write the status card for one Claude Code thread inside a Project. The project owner reads the card instead of opening the thread, so the card has to say what the thread just did and exactly what "
-  },
-  {
-   "id": "data-artifact-publish-scratchpad-single-call-prefix",
-   "name": "Data: Artifact publish scratchpad single call prefix",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "099b2217c707",
-   "newHash": "a4184439f630",
-   "sample": "Write the files at those relative paths under one folder in your scratchpad directory (or the working directory) and publish them in ONE call: ${FIRST_FILE_PARAM} every other file by its `project/…` p"
-  },
-  {
-   "id": "skill-claude-code-doctor",
-   "name": "Skill: Claude Code Doctor",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "c2b916019096",
-   "newHash": "2847fdc69fac",
-   "sample": "# Claude Code Doctor\n\nHealth-check my Claude Code setup and fix what's wrong: diagnose installation health (what the `claude doctor` terminal diagnostics cover), find extensions that cost context but "
-  },
-  {
-   "id": "skill-code-review-effort-high-no-report-tool",
-   "name": "Skill: Code Review (high effort, no ReportFindings tool)",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "2913a9a97dc6",
-   "newHash": "0fb09f8fa7dd",
-   "sample": "high effort → ${REPORT_FINDINGS_TOOL_NAME} tool unavailable → single-pass inline → "
-  },
-  {
-   "id": "skill-code-review-effort-medium-no-report-tool",
-   "name": "Skill: Code Review (medium effort, no ReportFindings tool)",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "b317915b04f3",
-   "newHash": "44d3e121f191",
-   "sample": "medium effort → ${REPORT_FINDINGS_TOOL_NAME} tool unavailable → single-pass inline → "
-  },
-  {
-   "id": "skill-code-review-effort-xhigh-no-report-tool",
-   "name": "Skill: Code Review (xhigh effort, no ReportFindings tool)",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "d752893439b7",
-   "newHash": "feebc16c8abb",
-   "sample": "${EFFORT_LEVEL} effort → ${REPORT_FINDINGS_TOOL_NAME} tool unavailable → single-pass inline → "
-  },
-  {
-   "id": "skill-description-claude-test",
-   "name": "Skill Description: Claude Test",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "2167546b6a0f",
-   "newHash": "1f4385793f56",
-   "sample": "Checks that the web app in this repo still works — plain-language specs in .claude-test/specs/ run in the background in a fenced headless browser against the local dev server, and a PASS / FAIL summar"
-  },
-  {
-   "id": "system-prompt-chrome-connection-failed",
-   "name": "System Prompt: Chrome connection failed",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "aef13600dafa",
-   "newHash": "11a539db5777",
-   "sample": "Claude in Chrome is enabled for this session, but the browser connection is not working (it failed or was disabled), so mcp__claude-in-chrome__* tools are not available. Do not attempt them. Continue "
-  },
-  {
-   "id": "tool-description-artifact-finding-types-2",
-   "name": "Tool Description: Finding Artifact types via quickstart",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "9230ee7b31bc",
-   "newHash": "62a49a5f4cc3",
-   "sample": "**Finding Artifact types**: Published Artifact types (ready-made pages such as slide decks, documents or designs that take your content as data) and the design systems decks and designs are built with"
-  },
-  {
-   "id": "tool-description-artifact-title-guidelines",
-   "name": "Tool Description: Artifact title and description guidelines",
-   "was": false,
-   "now": true,
-   "direction": "ADDED nerf",
-   "oldHash": "c087c52c334e",
-   "newHash": "f72388dcd8c3",
-   "sample": "**Title**: Put a `<title>` at the top of the HTML; only the first 8KB of the file is scanned for it. It is the artifact's name in the browser tab and the gallery, so write a name, not a summary: a sho"
-  },
-  {
-   "id": "agent-prompt-managed-agents-onboarding-flow",
-   "name": "Agent Prompt: Managed Agents onboarding flow",
+   "id": "data-tool-use-reference-csharp",
+   "name": "Data: Tool use reference — C#",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "46f55c9c6ffb",
-   "newHash": "1198eeb5e2b5",
-   "sample": "# Managed Agents - Onboarding Flow\n\n> **Invoked via `/claude-api managed-agents-onboard`?** You're in the right place. Run the interview below - don't summarize it back to the user, ask the questions."
+   "oldHash": "8a389c8519ae",
+   "newHash": "7706e1ea3eaf",
+   "sample": "# Tool Use - C#\n\nFor conceptual overview (tool definitions, tool choice, tips), see [shared/tool-use-concepts.md](../../shared/tool-use-concepts.md).\n\n## When to offer Managed Agents\n\nThis offer is fo"
   },
   {
-   "id": "agent-prompt-pr-follow-up-cron",
-   "name": "Agent Prompt: PR follow-up cron",
+   "id": "data-tool-use-reference-go",
+   "name": "Data: Tool use reference — Go",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "a32e2cc865d7",
-   "newHash": "7590e747e71d",
-   "sample": "${PR_INSTRUCTIONS_PREFIX}${PR_GENERATED_ATTRIBUTION} (created in this session). Check state with `gh pr view ${PR_NUMBER} -R ${REPOSITORY} --json state,mergeable,mergeStateStatus,statusCheckRollup"
+   "oldHash": "26a5d7651867",
+   "newHash": "2cb72fb55b78",
+   "sample": "# Tool Use - Go\n\nFor conceptual overview (tool definitions, tool choice, tips), see [shared/tool-use-concepts.md](../../shared/tool-use-concepts.md).\n\n## When to offer Managed Agents\n\nThis offer is fo"
   },
   {
-   "id": "agent-prompt-summarization-no-tools-guard",
-   "name": "Agent Prompt: Summarization no-tools guard",
+   "id": "data-tool-use-reference-java",
+   "name": "Data: Tool use reference — Java",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "5c40a9bc39cd",
-   "newHash": "491083a60c03",
-   "sample": "CRITICAL: Respond with TEXT ONLY. Do NOT call any tools.\n\n- Do NOT use Read, Bash, Grep, Glob, Edit, Write, or ANY other tool.\n- You already have all the context you need in the conversation above.\n- "
+   "oldHash": "0e0bbc5bc6b2",
+   "newHash": "2e16fb2c98ad",
+   "sample": "# Tool Use - Java\n\nFor conceptual overview (tool definitions, tool choice, tips), see [shared/tool-use-concepts.md](../../shared/tool-use-concepts.md).\n\n## When to offer Managed Agents\n\nThis offer is "
   },
   {
-   "id": "data-claude-api-reference-csharp",
-   "name": "Data: Claude API reference — C#",
+   "id": "data-tool-use-reference-php",
+   "name": "Data: Tool use reference — PHP",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "92510c4ef74c",
-   "newHash": "283b1d93d749",
-   "sample": "# Claude API - C#\n\n> **Note:** The C# SDK is the official Anthropic SDK for C#. Tool use is supported via the Messages API with a beta `BetaToolRunner` for automatic tool execution loops. The SDK also"
+   "oldHash": "a5ef7e57ffbf",
+   "newHash": "3af86a0bb073",
+   "sample": "# Tool Use - PHP\n\nFor conceptual overview (tool definitions, tool choice, tips), see [shared/tool-use-concepts.md](../../shared/tool-use-concepts.md).\n\n## When to offer Managed Agents\n\nThis offer is f"
   },
   {
-   "id": "data-claude-api-reference-java",
-   "name": "Data: Claude API reference — Java",
+   "id": "data-tool-use-reference-python",
+   "name": "Data: Tool use reference — Python",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "d4cda0af30e9",
-   "newHash": "b20ba9ca7bc3",
-   "sample": "# Claude API - Java\n\n> **Note:** The Java SDK supports the Claude API and beta tool use with annotated classes. Agent SDK is not yet available for Java.\n\n## Package Reference\n\nTypes are organized by p"
+   "oldHash": "9f33530f714e",
+   "newHash": "8d845f931d00",
+   "sample": "# Tool Use - Python\n\nFor conceptual overview (tool definitions, tool choice, tips), see [shared/tool-use-concepts.md](../../shared/tool-use-concepts.md).\n\n## When to offer Managed Agents\n\nThis offer i"
   },
   {
-   "id": "data-managed-agents-multiagent-sessions",
-   "name": "Data: Managed Agents multiagent sessions",
+   "id": "data-tool-use-reference-ruby",
+   "name": "Data: Tool use reference — Ruby",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "a05204f2ca88",
-   "newHash": "7071dd0b5eba",
-   "sample": "# Managed Agents - Multiagent Sessions\n\nA coordinator agent can delegate to other agents within one session. All agents **share the container and filesystem**; each runs in its own **thread** - a cont"
+   "oldHash": "85be9a1bb74d",
+   "newHash": "eae80c2ba434",
+   "sample": "#\u0000 \u0000T\u0000o\u0000o\u0000l\u0000 \u0000U\u0000s\u0000e\u0000 \u0000-\u0000 \u0000R\u0000u\u0000b\u0000y\u0000\n\u0000\n\u0000F\u0000o\u0000r\u0000 \u0000c\u0000o\u0000n\u0000c\u0000e\u0000p\u0000t\u0000u\u0000a\u0000l\u0000 \u0000o\u0000v\u0000e\u0000r\u0000v\u0000i\u0000e\u0000w\u0000 \u0000(\u0000t\u0000o\u0000o\u0000l\u0000 \u0000d\u0000e\u0000f\u0000i\u0000n\u0000i\u0000t\u0000i\u0000o\u0000n\u0000s\u0000,\u0000 \u0000t\u0000o\u0000o\u0000l\u0000 \u0000c\u0000h\u0000o\u0000i\u0000c\u0000e\u0000,\u0000 \u0000t\u0000i\u0000p\u0000s\u0000)\u0000,\u0000 \u0000s\u0000e\u0000e\u0000 \u0000[\u0000s\u0000h\u0000a\u0000r\u0000e\u0000d\u0000/\u0000t\u0000o\u0000o\u0000l\u0000-\u0000u\u0000"
   },
   {
-   "id": "skill-artifact-design",
-   "name": "Skill: artifact-design",
+   "id": "data-tool-use-reference-typescript",
+   "name": "Data: Tool use reference — TypeScript",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "10905ab7b30b",
-   "newHash": "4fcaea6d690b",
-   "sample": "---\nname: artifact-design\ndescription: Design guidance and fundamentals for Artifacts.\nwhen_to_use: Load before writing any artifact, including a skill-instructed Markdown one - Markdown is never a sh"
+   "oldHash": "1ca6371ba6d8",
+   "newHash": "78044edeb1da",
+   "sample": "# Tool Use - TypeScript\n\nFor conceptual overview (tool definitions, tool choice, tips), see [shared/tool-use-concepts.md](../../shared/tool-use-concepts.md).\n\n## When to offer Managed Agents\n\nThis off"
   },
   {
-   "id": "skill-artifact-diagramming",
-   "name": "Skill: artifact-diagramming",
+   "id": "skill-code-review-applying-fixes",
+   "name": "Skill: Code Review (--fix applying fixes)",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "ce508fac9bdf",
-   "newHash": "18090854d77c",
-   "sample": "---\nname: artifact-diagramming\ndescription: Diagramming know-how for Artifacts - when a picture earns its place, how to draw one that shows the real mechanism, and the inline-SVG mechanics that keep i"
+   "oldHash": "b7d48e987e7c",
+   "newHash": "54f7ea76ff7b",
+   "sample": "\n\n## Applying fixes (--fix)\n\nThe `--fix` flag was passed. After producing the findings list, apply the\nfindings to the working tree instead of stopping at the report: fix each one\ndirectly"
   },
   {
-   "id": "skill-design-sync-package-source-shape",
-   "name": "Skill: /design-sync package source shape",
+   "id": "skill-code-review-effort-low-tool-call",
+   "name": "Skill: Code Review low effort tool call reporting",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "8d96e77a5a65",
-   "newHash": "f696382ee33f",
-   "sample": "# Package source shape\n\nNo Storybook - the component list comes from the package's shipped `.d.ts` exports, and there is **no reference render to verify against**. Preview quality therefore comes from"
+   "oldHash": "6708cc80ce09",
+   "newHash": "1db227275721",
+   "sample": ", most-severe first, in one\n${REPORT_FINDINGS_TOOL_NAME} call with `{level, findings}` — each entry has\n`file`, `line`, `summary`, `short_summary` (≤60 characters), "
+  },
+  {
+   "id": "skill-code-review-effort-max",
+   "name": "Skill: Code Review (max / xhigh effort stance)",
+   "was": true,
+   "now": false,
+   "direction": "REMOVED nerf",
+   "oldHash": "8c344c712505",
+   "newHash": "d5e90dd953cf",
+   "sample": " effort: catch every real bug. At\nthis level, catching real bugs matters more than avoiding false positives — a\nmissed bug ships. Err on the side of surfacing.\n\n"
+  },
+  {
+   "id": "skill-code-review-findings-entry-schema",
+   "name": "Skill: Code Review findings entry schema",
+   "was": true,
+   "now": false,
+   "direction": "REMOVED nerf",
+   "oldHash": "314b5c6b28c4",
+   "newHash": "7265fc388f33",
+   "sample": " ranked\nmost-severe first; each entry has `file`, `line`, `summary`,\n`short_summary` — the claim compressed to ≤60 characters, no rationale\nor consequence clause — `failure_scenario`, "
   },
   {
    "id": "skill-generate-permission-allowlist-from-transcripts",
@@ -248,39 +118,119 @@
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "597c22d37371",
-   "newHash": "6566809139f7",
+   "oldHash": "4f75990d46f0",
+   "newHash": "2431837cab60",
    "sample": "# Fewer Permission Prompts\n\nLook through my transcripts' MCP and bash tool calls, and based on those, make a prioritized list of patterns that I should add to my permission allowlist to reduce permiss"
   },
   {
-   "id": "skill-python-sdk-upgrade-guide",
-   "name": "Skill: Python SDK Upgrade Guide",
+   "id": "skill-insights-report-output",
+   "name": "Skill: /insights report output",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "91f23ba17b68",
-   "newHash": "b39dca38151c",
-   "sample": "# Upgrading the `anthropic` Python SDK: 0.x -> 1.x\n\n> **If you arrived via `/claude-api upgrade`:** this is the right file. Execute the steps below in order - do not summarize them back to the user. S"
+   "oldHash": "2b81201977fe",
+   "newHash": "c74cba3a4c27",
+   "sample": "The user just ran /insights to generate a usage report analyzing their Claude Code sessions.\n\nHere is the full insights data:\n${INSIGHTS_DATA}\n\nReport URL: ${REPORT_URL}\nHTML file: ${HTML_FILE_PATH}"
   },
   {
-   "id": "system-reminder-deferred-tool-call-finished",
-   "name": "System Reminder: Deferred tool call completed successfully",
+   "id": "skill-slides-deck-iteration",
+   "name": "Skill: How to build and iterate on Slides decks efficiently",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "ea9143171dd2",
-   "newHash": "35a20547deb5",
-   "sample": "The ${TOOL_NAME} call finished; its result follows. "
+   "oldHash": "9cc18736f44a",
+   "newHash": "30e790352fc8",
+   "sample": "[\u0000H\u0000o\u0000w\u0000 \u0000t\u0000o\u0000 \u0000b\u0000u\u0000i\u0000l\u0000d\u0000 \u0000a\u0000n\u0000d\u0000 \u0000i\u0000t\u0000e\u0000r\u0000a\u0000t\u0000e\u0000 \u0000o\u0000n\u0000 \u0000S\u0000l\u0000i\u0000d\u0000e\u0000s\u0000 \u0000d\u0000e\u0000c\u0000k\u0000s\u0000 \u0000e\u0000f\u0000f\u0000i\u0000c\u0000i\u0000e\u0000n\u0000t\u0000l\u0000y\u0000]\u0000 \u0000T\u0000h\u0000i\u0000s\u0000 \u0000d\u0000e\u0000c\u0000k\u0000'\u0000s\u0000 \u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000 \u0000l\u0000i\u0000v\u0000e\u0000s\u0000 \u0000i\u0000n\u0000 \u0000f\u0000i\u0000l\u0000e\u0000s\u0000 \u0000u\u0000n\u0000d\u0000e\u0000r\u0000 \u0000`\u0000p\u0000r\u0000o\u0000"
   },
   {
-   "id": "tool-description-artifact-types-and-quickstart",
-   "name": "Tool Description: Artifact types and quickstart workflow",
+   "id": "skill-workflow-hooks-and-patterns-reference",
+   "name": "Skill: Workflow hooks and patterns reference",
    "was": true,
    "now": false,
    "direction": "REMOVED nerf",
-   "oldHash": "c4a0ecb0e595",
-   "newHash": "0dd86363539e",
-   "sample": "**Artifact types**: published Artifact types (ready-made pages, such as slide decks, documents or designs, that take Claude's content as data) and the design systems that decks and designs are built w"
+   "oldHash": "fb1536bb13fc",
+   "newHash": "ee4adb51ccf4",
+   "sample": "; use 'low' for cheap mechanical stages and higher tiers only for the hardest verify/judge stages. opts.isolation: 'worktree' runs the agent in a fresh git worktree — EXPENSIVE (~200-500ms setup + dis"
+  },
+  {
+   "id": "system-prompt-artifact-intake-elicitation-questionnaire",
+   "name": "System Prompt: Artifact intake elicitation questionnaire",
+   "was": true,
+   "now": false,
+   "direction": "REMOVED nerf",
+   "oldHash": "678e2b7894d5",
+   "newHash": "60ed5ac79d49",
+   "sample": "Before you create anything there is one step: ask the user a few questions, because audience, scope and look shape every ${ARTIFACT_TYPE} and a wrong guess means a rebuild. Ask even when the request i"
+  },
+  {
+   "id": "system-reminder-artifact-design-intake-questions-prompt-prefix",
+   "name": "System Reminder: Artifact design intake questions prompt prefix",
+   "was": true,
+   "now": false,
+   "direction": "REMOVED nerf",
+   "oldHash": "c0da459e5a99",
+   "newHash": "2c0a8172f912",
+   "sample": "Before you create a new slide deck or a new design as an artifact, ask the user with ${ASK_USER_TOOL_NAME}: one call, your first tool call for that request, for a short request and for a detailed one,"
+  },
+  {
+   "id": "system-reminder-auto-attached-context-account-workspace",
+   "name": "System Reminder: Auto-attached context account workspace",
+   "was": true,
+   "now": false,
+   "direction": "REMOVED nerf",
+   "oldHash": "0075ff10ca2b",
+   "newHash": "4dfd38cf6274",
+   "sample": "${CONTEXT_CONTENT}\n\nClaude Code attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back."
+  },
+  {
+   "id": "tool-description-designsync-methods",
+   "name": "Tool Description: DesignSync methods and workflow",
+   "was": true,
+   "now": false,
+   "direction": "REMOVED nerf",
+   "oldHash": "818472696a06",
+   "newHash": "cbc1c5869601",
+   "sample": "\n\n${PREAMBLE_NOTE} If the server refuses a call because standalone Claude Design or the project has closed or moved, give the user the server's message as written and stop, unless /design-sync's own t"
+  },
+  {
+   "id": "tool-description-workflow",
+   "name": "Tool Description: Workflow",
+   "was": true,
+   "now": false,
+   "direction": "REMOVED nerf",
+   "oldHash": "8f24c3075927",
+   "newHash": "d8f6ae528e91",
+   "sample": "Execute a workflow script that orchestrates multiple subagents deterministically. Workflows run in the background — this tool returns immediately with a task ID, and a <task-notification> arrives when"
+  },
+  {
+   "id": "tool-result-claude-in-chrome-switched-off",
+   "name": "Tool Result: Claude in Chrome switched off for chat",
+   "was": true,
+   "now": false,
+   "direction": "REMOVED nerf",
+   "oldHash": "5749b0222499",
+   "newHash": "ad8415cc3c62",
+   "sample": "Claude in Chrome is switched off for this chat, and no tool here can switch it on. Tell the user so in one or two plain sentences, in their language and without tool names. For example: \"I can't use C"
+  },
+  {
+   "id": "tool-result-claude-in-chrome-switched-off-chat-unlinked",
+   "name": "Tool Result: Claude in Chrome switched off and chat unlinked",
+   "was": true,
+   "now": false,
+   "direction": "REMOVED nerf",
+   "oldHash": "4ae4b9b6bb9c",
+   "newHash": "81e6b2ca33d7",
+   "sample": "Claude in Chrome is switched off for this chat, and this chat isn't linked to a computer right now. No tool here can change either, including ${TOOL_NAME} and the tools whose names start with enable__"
+  },
+  {
+   "id": "tool-result-goal-proposal-awaiting-approval",
+   "name": "Tool Result: Goal proposal awaiting approval",
+   "was": true,
+   "now": false,
+   "direction": "REMOVED nerf",
+   "oldHash": "8e680cb104c5",
+   "newHash": "58120c3d4f55",
+   "sample": "Sent the goal proposal to the user for approval. If they approve, any previously set goal ends, the proposed goal is set, and you will receive a \"Goal set\" message; until they answer, any previously s"
   }
  ],
  "unverifiable": []

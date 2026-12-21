@@ -326,8 +326,10 @@ RULES: dict[str, list[Rule]] = {
     "skill-schedule-recurring-cron-and-run-immediately.md": [
         Rule(
             # v2.1.219 renamed the slot CONFIRMATION_MESSAGE -> CONFIRMATION_TEXT.
-            stock="3. Briefly confirm: ${CONFIRMATION_TEXT}",
-            unnerf="3. Confirm thoroughly: ${CONFIRMATION_TEXT} Cover the cadence, any rounding applied, and what to expect so the user understands exactly what's scheduled.",
+            # v2.1.321: slot-name drift only, CONFIRMATION_TEXT ->
+            # CONFIRMATION_DETAILS. Same one slot in, same one slot out.
+            stock="3. Briefly confirm: ${CONFIRMATION_DETAILS}",
+            unnerf="3. Confirm thoroughly: ${CONFIRMATION_DETAILS} Cover the cadence, any rounding applied, and what to expect so the user understands exactly what's scheduled.",
             description="cron-run-immediately confirm: thorough, explain cadence",
         ),
     ],
@@ -363,7 +365,9 @@ RULES: dict[str, list[Rule]] = {
     # -------------------------------------------------------------------------
     # system-prompt-agent-thread-notes.md — include code snippets generously
     # -------------------------------------------------------------------------
-    "system-prompt-agent-thread-notes.md": [
+    # v2.1.329 dropped the system-prompt-agent-thread-notes variant; the stock
+    # sentence survives verbatim in the -2 variant, so the key moved there.
+    "system-prompt-agent-thread-notes-2.md": [
         Rule(
             stock="- In your final response, share file paths (always absolute, never relative) that are relevant to the task. Include code snippets only when the exact text is load-bearing (e.g., a bug you found, a function signature the caller asked for) — do not recap code you merely read.",
             unnerf="- In your final response, share file paths (always absolute, never relative) that are relevant to the task. Include code snippets generously whenever they add useful context — bugs found, function signatures, relevant patterns, code that informs a decision, surrounding context that makes a finding clearer. Quote code verbatim when the exact text matters; the caller benefits from seeing the real code rather than a paraphrase.",
@@ -739,17 +743,13 @@ RULES: dict[str, list[Rule]] = {
             description="code-review high Phase 1: drop 6-candidate cap per finder angle",
         ),
     ],
-    "skill-code-review-effort-max.md": [
-        Rule(
-            stock='Effort-tier prompt for max and xhigh code review — 10 finder angles, up to 8\n  candidates each, recall-biased, up to 15 findings',
-            unnerf='Effort-tier prompt for max and xhigh code review — 10 finder angles, uncapped\n  candidate reporting, recall-biased, all qualifying findings',
-            description='code-review max frontmatter: drop candidate/finding caps',
-        ),
-        Rule(
-            stock='## Phase 1 — Find candidates (5 correctness angles + 3 cleanup angles + 1 altitude angle + 1 conventions angle, up to 8 each)',
-            unnerf='## Phase 1 — Find candidates (5 correctness angles + 3 cleanup angles + 1 altitude angle + 1 conventions angle)',
-            description='code-review max phase heading: drop per-angle cap',
-        ),
+    # "skill-code-review-effort-max.md": v2.1.329 split this prompt into fragments.
+    # The frontmatter-description rule is RETIRED (that text is gone from every
+    # prompt). The phase-heading cap moved to skill-code-review-max-conventions-
+    # angle-suffix.md, which the v2.1.329 bucket-analysis covers with its own
+    # rule, so that rule is RETIRED too. The finder-cap sentence survives
+    # verbatim in skill-code-review-max-spawn-finder-angles.md; key moved there.
+    "skill-code-review-max-spawn-finder-angles.md": [
         Rule(
             stock='surfaces **up to 8 candidate findings**. Do NOT let one angle\'s conclusions\nsuppress another\'s — if two angles flag the same line for different reasons,\nrecord both.',
             unnerf='surfaces every candidate finding. Do NOT let one angle\'s conclusions\nsuppress another\'s — if two angles flag the same line for different reasons,\nrecord both.',
@@ -829,6 +829,26 @@ RULES: dict[str, list[Rule]] = {
             stock='Cap the scan at a reasonable number of recent sessions (e.g. 50 most-recently-modified JSONL files) so this stays fast.',
             unnerf='Scan enough recent sessions to capture a representative picture of how the user actually uses their tools — work from the most-recently-modified backward, and do not cut the scan short for speed: a broader sample yields a more complete and accurate allowlist.',
             description='allowlist scan: sample broadly for a complete picture, not capped for speed',
+        ),
+        # REJECTED BY HAND (v2.1.321): bucket-analyze proposed lifting "Cap the
+        # list at the top ~20 so the user can skim it." That cap is not on
+        # substantive output, it is on how many permission rules step 8 writes
+        # into .claude/settings.json, and the table in step 7 is the only place
+        # the user reviews them before the write. Lifting it would admit every
+        # pattern seen 3+ times, which grants more permissions behind a list
+        # too long to read -- Part 1 item 3, a guard on the user's own agent.
+        # The scan-breadth cap above is a different thing and stays lifted: it
+        # trades sample depth for speed and changes nothing about what is
+        # granted. Upstream added this cap in v2.1.321 (it shows up as an
+        # ADDED nerf in data/unnerf-status-changes.json).
+        Rule(
+            # v2.1.325 bucket-analysis (bucket-analyze.mjs, 2026-11-14): AI-proposed,
+            # mechanically validated (stock occurs exactly once, no new ${VAR}
+            # introduced, no overlap with an existing rule, --dry-run confirmed).
+            # Full keep/lift review: data/bucket-analysis-2.1.325.json
+            stock="Cap the list at the top ~20 so the user can skim it.",
+            unnerf="Include all qualifying patterns in the prioritized list, ordered by count descending so the user sees the most frequent ones first without dropping valid entries.",
+            description="allowlist prioritize: include all qualifying patterns instead of capping at top ~20",
         ),
     ],
     # "skill-pre-meeting-checkin-event-brief.md": RETIRED — prompt removed by Anthropic in v2.1.181
@@ -1005,17 +1025,9 @@ RULES: dict[str, list[Rule]] = {
     # prompt layer. These rules are retired and the un-nerf is RETARGETED to the
     # code layer: see lib/apply-code-patches.mjs P4 (lift-pr-summary-bullet-cap),
     # which lifts the same cap with the same replacement text.
-    "tool-description-workflow.md": [
-        Rule(
-            # v2.1.251 renamed the slot AGENT_TOOL_NAME -> SUBAGENT_TOOL_NAME
-            # (verified against the file's own frontmatter variables: list).
-            # Em-dashes here are unchanged, unlike several sibling files this
-            # release that flattened theirs to hyphens — don't "fix" these too.
-            stock='For any other task — even one that would clearly benefit from parallelism — do NOT call this tool. Use the ${SUBAGENT_TOOL_NAME} tool (if available) for individual subagents, or briefly describe what a multi-agent workflow could do and how much it would roughly cost, and ask the user whether to run it.',
-            unnerf='For any other task, do NOT call this tool without that opt-in — but when a task would clearly benefit from parallelism, surface that proactively rather than staying silent: use the ${SUBAGENT_TOOL_NAME} tool (if available) for individual subagents, and describe what a multi-agent workflow could do for this task and how much it would roughly cost, then ask the user whether to run it.',
-            description='workflow: keep opt-in gate, but surface beneficial parallelism proactively',
-        ),
-    ],
+    # "tool-description-workflow.md": RETIRED in the v2.1.329 sync. Upstream split
+    # the opt-in paragraph into its own id; the identical rule now lives under
+    # "tool-description-workflow-explicit-opt-in-restriction.md".
 
     # -------------------------------------------------------------------------
     # Consistency flips found by the v2.1.185 full-prompt audit. Each mirrors an
@@ -1203,92 +1215,31 @@ RULES: dict[str, list[Rule]] = {
     # The prototype skill's actual WORKING FLOW once the user says yes — not the
     # unprompted offer — did have real process/chat-brevity caps; rules below.
     # -------------------------------------------------------------------------
-    "skill-prototype.md": [
-        Rule(
-            stock="Run a short intake, state your assumptions, build, then iterate on feedback in the same artifact.",
-            unnerf="Run the intake, state your assumptions, build, then iterate on feedback in the same artifact.",
-            description="prototype description: drop the 'short' intake cap",
-        ),
-        Rule(
-            # v2.1.231: upstream rewrote this whole paragraph (now starts "When
-            # asking:"); same numeric cap, new wording — stock/unnerf updated to
-            # match, description/intent unchanged.
-            stock="two to four questions, each a single pointed sentence, in\none short message",
-            unnerf="as many questions as the ambiguity genuinely requires, each a single pointed sentence",
-            description="prototype intake: drop the 2-4-question cap and the one-message limit",
-        ),
-        Rule(
-            stock="Before building, send one short message: what you take the idea to be,",
-            unnerf="Before building, send a message covering what you take the idea to be,",
-            description="prototype assumptions: drop the 'one short message' cap",
-        ),
-        Rule(
-            # v2.1.231: identical wording, just a shifted line-wrap point
-            # (reflowed elsewhere in the file) — stock/unnerf newline updated.
-            stock="Give the user the link plus one or two lines: what the prototype shows,\nwhat is faked, and the obvious next step.",
-            unnerf="Give the user the link plus a summary of what the prototype shows,\nwhat is faked, and the obvious next step.",
-            description="prototype publish: drop the 'one or two lines' cap",
-        ),
-        Rule(
-            stock="close with a\nshort list of what a real build would still need that the prototype\nskipped",
-            unnerf="close with a\ncomplete list of what a real build would still need that the prototype\nskipped",
-            description="prototype close: 'short list' -> 'complete list'",
-        ),
-        Rule(
-            # v2.1.280 bucket-analysis (bucket-analyze.mjs, 2026-09-22): AI-proposed,
-            # mechanically validated (stock occurs exactly once, no new ${VAR}
-            # introduced, no overlap with an existing rule, --dry-run confirmed).
-            # Full keep/lift review: data/bucket-analysis-2.1.280.json
-            stock="Before publishing, re-read the file once for the mistakes that would\nbreak the demo - an unclosed tag, a handler wired to nothing, a script\nerror - and fix what that read turns up. One read and its fixes are the\nwhole pre-publish check: do not spin up browsers, servers, or test\nharnesses to drive the page, and do not start a second polish pass.",
-            unnerf="Before publishing, verify the file for mistakes that would break the\ndemo - an unclosed tag, a handler wired to nothing, a script error -\nand fix what verification turns up. Test the page and iterate as needed\nto ensure the core interaction works reliably.",
-            description="prototype pre-publish: remove single-read cap and permit verification",
-        ),
-    ],
-    "skill-prototype-description.md": [
-        Rule(
-            stock="Run a short intake, state your assumptions, build, then iterate on feedback in the same artifact.",
-            unnerf="Run the intake, state your assumptions, build, then iterate on feedback in the same artifact.",
-            description="prototype menu description: drop the 'short' intake cap (sibling of skill-prototype.md)",
-        ),
-    ],
-    "system-reminder-plan-mode-prototype-option.md": [
-        Rule(
-            stock="Write a short plan to the plan file naming the prototype-first approach",
-            unnerf="Write a plan to the plan file naming the prototype-first approach",
-            description="plan-mode prototype option: drop the 'short plan' cap",
-        ),
-    ],
+    # "skill-prototype.md" / "skill-prototype-description.md" /
+    # "system-reminder-plan-mode-prototype-option.md": RETIRED in the v2.1.318 sync.
+    # Anthropic removed the whole prototype skill upstream -- body, description,
+    # menu description, when_to_use, runtime-capability note and the plan-mode
+    # prototype-option reminder all leave the catalog together. Searched the
+    # 2.1.318 catalog for the stock passages by decoded text ("prototype-first
+    # approach", "what the prototype shows", "what a real build would still
+    # need"): zero hits anywhere, and no 2.1.318 id contains "prototype", so
+    # there is nothing to retarget. Retired 8 rules (the two intake caps, the
+    # one-short-message assumptions cap, the publish line cap, the close-list
+    # cap, the single-read pre-publish cap, the menu-description intake cap and
+    # the plan-mode short-plan cap).
     # -------------------------------------------------------------------------
     # v2.1.222 sync (bucket-analyze.mjs, 2026-08-05): AI-proposed, mechanically
     # validated (stock occurs exactly once, no new ${VAR} introduced, no overlap
     # with an existing rule, confirmed to actually match via --dry-run). Full
     # keep/lift review (every KEEP decision and why too): data/bucket-analysis-2.1.222.json
     # -------------------------------------------------------------------------
-    "skill-whiteboard.md": [
-        Rule(
-            # v2.1.251 substantially rewrote this skill (security-event handling,
-            # seq-floor/replay tracking, page-authenticity checks all added) —
-            # verified the OLD example text is gone entirely, but the SAME
-            # brevity cap survives, now stricter ("one line at most" vs the old
-            # "a line or two ... at most a sentence of reasoning"), with a new
-            # example ("answered on the board - added a queue between the API
-            # and the workers"). Judgment call on the unnerf wording, since
-            # there's no old phrasing left to mirror mechanically — kept the
-            # same drop-the-length-cap philosophy as the original rule.
-            stock="In chat, one line at most (\"answered on the board - added a queue\n  between the API and the workers\"). If the user asked to keep it all\n  on the board, say nothing in chat unless something failed.",
-            unnerf="In chat, say what you drew and why (\"answered on the board - added a queue\n  between the API and the workers\"). If the user asked to keep it all\n  on the board, say nothing in chat unless something failed.",
-            description="whiteboard chat reply: drop the 'line or two' and one-sentence-of-reasoning caps",
-        ),
-        Rule(
-            # v2.1.277 bucket-analysis (bucket-analyze.mjs, 2026-09-18): AI-proposed,
-            # mechanically validated (stock occurs exactly once, no new ${VAR}
-            # introduced, no overlap with an existing rule, --dry-run confirmed).
-            # Full keep/lift review: data/bucket-analysis-2.1.277.json
-            stock="Chat carries at most a line of why; the board carries the work.",
-            unnerf="Chat carries the why; the board carries the work.",
-            description="whiteboard overview: drop 'at most a line of' chat explanation cap",
-        ),
-    ],
+    # "skill-whiteboard.md": RETIRED in the v2.1.310 sync. Anthropic removed the whole
+    # whiteboard skill upstream -- its body, description and when_to_use
+    # prompts all vanish from the catalog together (skill-whiteboard, skill-whiteboard-description, skill-whiteboard-when-to-use-offer-unprompted).
+    # Searched the 2.1.310 catalog for the stock passages by decoded text
+    # ("answered on the board"): zero hits anywhere, so there is
+    # nothing to retarget. Retired both rules (chat-reply length cap,
+    # "at most a line of why" overview cap).
     # -------------------------------------------------------------------------
     # v2.1.231 sync (bucket-analyze.mjs, 2026-08-13): AI-proposed, mechanically
     # validated (stock occurs exactly once, no new ${VAR} introduced, no overlap
@@ -1309,31 +1260,14 @@ RULES: dict[str, list[Rule]] = {
             description="PR slash command: allow reading beyond the supplied git context",
         ),
     ],
-    "skill-artifact-pr-review-2.md": [
-        Rule(
-            # v2.1.251: upstream flattened the em-dash to a plain hyphen.
-            stock="digest the PR into a concise, meaningful review - so a field earns its\nlength by selection, never by completeness.",
-            unnerf="digest the PR into a meaningful review - so a field carries every detail\nthe reviewer needs to decide.",
-            description="PR review artifact: fields carry what the reviewer needs, not a selection cap",
-        ),
-        # v2.1.251 bucket-analysis (data/bucket-analysis-2.1.251.json, ref 77).
-        # Added by hand: bucket-analyze.mjs's merge reported "inserted" but its
-        # duplicate-key guard actually suppressed the write, since this file
-        # already had a rule block. Sibling of the pre-existing 0-3 concerns cap
-        # rule on skill-artifact-pr-review.md — same nerf, the other payload doc.
-        Rule(
-            stock="- concerns: 0-3 genuine judgment questions a human reviewer should weigh.\n  Zero is the common case; emit [] freely.",
-            unnerf="- concerns: every genuine judgment question a human reviewer should weigh.\n  Zero is the common case; emit [] freely.",
-            description="PR review payload: drop the 0-3 ceiling on reviewer concerns",
-        ),
-    ],
-    "skill-artifact-pr-review.md": [
-        Rule(
-            stock="- concerns: 0-3, ONLY genuine judgment questions a human reviewer should\n  weigh",
-            unnerf="- concerns: every genuine judgment question a human reviewer should\n  weigh",
-            description="PR review artifact: drop the 0-3 ceiling on reviewer concerns",
-        ),
-    ],
+    # "skill-artifact-pr-review-2.md": RETIRED in the v2.1.310 sync. Anthropic removed the whole
+    # artifact PR-review skill upstream -- its body, description and when_to_use
+    # prompts all vanish from the catalog together (skill-artifact-pr-review, -2, -description, -description-republish-loop).
+    # Searched the 2.1.310 catalog for the stock passages by decoded text
+    # ("digest the PR into"): zero hits anywhere, so there is
+    # nothing to retarget. Retired both rules (selection cap, 0-3 concerns ceiling).
+    # "skill-artifact-pr-review.md": RETIRED in the v2.1.310 sync alongside
+    # skill-artifact-pr-review-2.md above -- same skill, the other payload doc.
     "agent-prompt-commit-message-zero-context-reader.md": [
         Rule(
             stock="Short beats complete: after one pass the reader should know what the change does and what to check",
@@ -1373,24 +1307,14 @@ RULES: dict[str, list[Rule]] = {
             description="commit slash command: drop the 1-2-sentence commit message cap",
         ),
     ],
-    "skill-workshop.md": [
-        Rule(
-            stock="Size the draft and the\n   background by selection, never completeness: a few short paragraphs\n   stating the plan",
-            unnerf="Size the draft and the\n   background by what the decisions need: as many paragraphs as it takes to\n   state the plan",
-            description="workshop draft: size by what the decisions need, not by selection over completeness",
-        ),
-        # v2.1.251 bucket-analysis (data/bucket-analysis-2.1.251.json, ref 29).
-        # Added by hand: bucket-analyze.mjs's merge reported "inserted" but its
-        # duplicate-key guard actually suppressed the write, since this file
-        # already had a rule block. Same nerf as the rule above, at the HTML
-        # lane's own copy of the draft-sizing instruction (the rule above
-        # targets the markdown lane's wording).
-        Rule(
-            stock="the working-draft prose (a few short paragraphs stating\nthe plan - sized by selection, never completeness), the\nMAIN diagram",
-            unnerf="the working-draft prose (as many paragraphs as it takes to state the plan - sized by what the decisions need), the\nMAIN diagram",
-            description="workshop HTML draft: size by what the decisions need, not by selection over completeness",
-        ),
-    ],
+    # "skill-workshop.md": RETIRED in the v2.1.318 sync. Anthropic removed the
+    # whole workshop skill upstream -- body, description, menu description and
+    # the entire supporting family (system-prompt-workshop-*,
+    # system-reminder-*-workshop-*, tool-result-workshop-*) leave the catalog
+    # together; no 2.1.318 id or decoded prompt text contains "workshop" at all.
+    # Searched for the stock passages by decoded text ("sized by selection,
+    # never completeness"): zero hits, so there is nothing to retarget. Retired
+    # both rules (the markdown and HTML lanes of the draft-sizing cap).
     "system-reminder-usage-limit-grace-window-checkpoint.md": [
         Rule(
             stock="list up to 3 short bullets of the most impactful remaining work",
@@ -1453,13 +1377,12 @@ RULES: dict[str, list[Rule]] = {
     # with an existing rule, confirmed to actually match via --dry-run). Full
     # keep/lift review (every KEEP decision and why too): data/bucket-analysis-2.1.251.json
     # -------------------------------------------------------------------------
-    "skill-whiteboard-mp.md": [
-        Rule(
-            stock="Reply in chat with a line or two - what you drew and where, with\n   at most a sentence of the reasoning behind it (\"drew a cache in\n   front of the gateway so reads stay cheap, and an alternative fan-out\n   on the right - send it back when you've had a look\"), plus \"if\n   you kept drawing after sending, send again and I'll fold it in\"\n   when they may still be sketching. The drawing carries the design\n   and chat carries the brief why - no plan dumped in either.",
-            unnerf="Reply in chat with what you drew and where, and the reasoning\n   behind it (\"drew a cache in\n   front of the gateway so reads stay cheap, and an alternative fan-out\n   on the right - send it back when you've had a look\"), plus \"if\n   you kept drawing after sending, send again and I'll fold it in\"\n   when they may still be sketching. The drawing carries the design\n   and chat carries the why.",
-            description="multiplayer whiteboard chat reply: drop the 'line or two' and one-sentence-of-reasoning caps",
-        ),
-    ],
+    # "skill-whiteboard-mp.md": RETIRED in the v2.1.310 sync. Anthropic removed the whole
+    # multiplayer whiteboard skill upstream -- its body, description and when_to_use
+    # prompts all vanish from the catalog together (skill-whiteboard-mp, skill-multiplayer-whiteboard-description).
+    # Searched the 2.1.310 catalog for the stock passages by decoded text
+    # ("drew a cache in"): zero hits anywhere, so there is
+    # nothing to retarget. Retired the one chat-reply rule.
     # -------------------------------------------------------------------------
     # v2.1.251 sync (bucket-analyze.mjs, 2026-08-29): AI-proposed, mechanically
     # validated (stock occurs exactly once, no new ${VAR} introduced, no overlap
@@ -1641,18 +1564,335 @@ RULES: dict[str, list[Rule]] = {
             description="token breakdown chart: drop brevity caps on explanation and caveats",
         ),
     ],
-    "system-prompt-token-cost-efficiency-reminder.md": [
-        Rule(
-            stock="The user pays per token for your turns, and wants the job done for what it needs and no more.\n",
-            unnerf="Do whatever the task requires thoroughly and completely, without cutting corners or withholding necessary work.\n",
-            description="token cost reminder: prioritize thoroughness and completeness over artificial frugality",
-        ),
-    ],
+    # "system-prompt-token-cost-efficiency-reminder.md": RETIRED in the v2.1.329
+    # sync. Upstream deleted the reminder ("The user pays per token for your
+    # turns..."): zero hits for "pays per token" in any v2.1.329 module.
     "skill-code-review-effort-xhigh-inline.md": [
         Rule(
             stock="## Phase 1 — Find candidates (5 correctness angles + 3 cleanup angles + 1 altitude angle + 1 conventions angle, up to 8 each)\n\nRun **10 independent finder angles** in sequence yourself, in THIS context — do NOT spawn subagents for them. Each\nsurfaces **up to 8 candidate findings**.",
             unnerf="## Phase 1 — Find candidates (5 correctness angles + 3 cleanup angles + 1 altitude angle + 1 conventions angle, uncapped)\n\nRun **10 independent finder angles** in sequence yourself, in THIS context — do NOT spawn subagents for them. Each\nsurfaces all candidate findings.",
             description="code-review xhigh-inline Phase 1: drop 8-candidate cap per finder angle",
+        ),
+    ],
+    # -------------------------------------------------------------------------
+    # v2.1.293 sync (bucket-analyze.mjs, 2026-10-08): AI-proposed, mechanically
+    # validated (stock occurs exactly once, no new ${VAR} introduced, no overlap
+    # with an existing rule, confirmed to actually match via --dry-run). Full
+    # keep/lift review (every KEEP decision and why too): data/bucket-analysis-2.1.293.json
+    # -------------------------------------------------------------------------
+    # v2.1.310: upstream tightened the explorer's cap from 60 lines to 40 and
+    # the rule, which quoted the whole sentence, stopped matching. Re-anchored
+    # onto the two short cap-bearing phrases so a reword of the surrounding
+    # sentence cannot break it again (same lesson as skill-artifact-design).
+    # "agent-prompt-claude-test-explorer.md": RETIRED in the v2.1.329 sync. Upstream removed the bundled
+    # Claude Test plugin (about 300 claude-test-* catalog ids, its text gone from
+    # every module). Nothing to retarget.
+    # v2.1.310: this rule quoted all of numbered item 3, so upstream inserting a
+    # sentence into it (the "§2, step 4, F3 are never said in the chat" rule) and
+    # an example into the cut-list broke the match. Re-anchored onto the four
+    # short brevity/withholding phrases, which leaves upstream's new mechanics in
+    # place and lifts only the caps.
+    # "skill-claude-test-run.md": RETIRED in the v2.1.329 sync. Upstream removed the bundled
+    # Claude Test plugin (about 300 claude-test-* catalog ids, its text gone from
+    # every module). Nothing to retarget.
+    # -------------------------------------------------------------------------
+    # v2.1.310 sync (bucket-analyze.mjs, 2026-10-25): AI-proposed, mechanically
+    # validated (stock occurs exactly once, no new ${VAR} introduced, no overlap
+    # with an existing rule, confirmed to actually match via --dry-run). Full
+    # keep/lift review (every KEEP decision and why too): data/bucket-analysis-2.1.310.json
+    # -------------------------------------------------------------------------
+    # REVIEWED BY HAND (v2.1.310): a numeric output limit on a sub-agent's
+    # report — Part 1 "No numeric output limits", and the same lift the sibling
+    # agent-prompt-claude-test-explorer.md rules make. ACCEPTED.
+    # "skill-claude-test-onboarding.md": RETIRED in the v2.1.329 sync. Upstream removed the bundled
+    # Claude Test plugin (about 300 claude-test-* catalog ids, its text gone from
+    # every module). Nothing to retarget.
+    # REVIEWED BY HAND (v2.1.310): "only when you are blocked" gates a tool on
+    # legitimate work, so the decision procedure falls through to item 4 (not
+    # mechanics, not reference content, not user-from-hijacked-agent). Lifting
+    # it means CC resolves an ambiguity with the user instead of guessing,
+    # which is the direction Part 1 mandates. ACCEPTED. Note the sibling cap in
+    # the main system prompt ("Reserve this for decisions where the user's
+    # answer changes what you do next") is a separate id and still stock.
+    "tool-description-askuserquestion-2.md": [
+        Rule(
+            stock="Use this tool only when you are blocked on a decision that is genuinely the user's to make: one you cannot resolve from the request, the code, or sensible defaults.",
+            unnerf="Use this tool for decisions that are genuinely the user's to make, or when resolving ambiguities, architectural choices, and trade-offs that benefit from user direction.",
+            description="AskUserQuestion: drop blocked-only restriction",
+        ),
+    ],
+    # -------------------------------------------------------------------------
+    # v2.1.310 sync (bucket-analyze.mjs, 2026-10-25): AI-proposed, mechanically
+    # validated (stock occurs exactly once, no new ${VAR} introduced, no overlap
+    # with an existing rule, confirmed to actually match via --dry-run). Full
+    # keep/lift review (every KEEP decision and why too): data/bucket-analysis-2.1.310.json
+    # -------------------------------------------------------------------------
+    # REVIEWED BY HAND (v2.1.310): the question ceiling is a numeric limit on
+    # substantive output — Part 1 "No numeric output limits". ACCEPTED.
+    "system-prompt-artifact-intake-elicitation-questionnaire.md": [
+        Rule(
+            # v2.1.318: upstream tightened the ceiling six -> four and bolted the
+            # form's mechanics onto the same clause ("counting the subject's text
+            # box and always including the look unless the look is already
+            # settled"). Re-anchored onto the short cap-bearing phrase alone so
+            # the new mechanics survive untouched and the next reflow of the
+            # surrounding sentence does not break the rule again.
+            # v2.1.329 reworded the ceiling to "two or three questions, a fourth
+            # only for a large or unusual request, never more". Re-anchored.
+            stock="In the form: two or three questions, a fourth only for a large or unusual request, never more,",
+            unnerf="In the form: as many questions as the request genuinely leaves open,",
+            description="artifact intake: drop the question-count cap on the elicitation form",
+        ),
+        Rule(
+            # v2.1.318 bucket-analysis (bucket-analyze.mjs, 2026-11-06): AI-proposed,
+            # mechanically validated (stock occurs exactly once, no new ${VAR}
+            # introduced, no overlap with an existing rule, --dry-run confirmed).
+            # Full keep/lift review: data/bucket-analysis-2.1.318.json
+            # REVIEWED BY HAND (v2.1.318): "in one line" caps the fallback the
+            # model takes when the question form itself fails, which is the one
+            # moment the user gets nothing but that line. Not mechanics (nothing
+            # parses it), not reference text, not user protection. ACCEPTED.
+            stock="state your assumptions in one line, use clearly marked placeholders for a missing subject, and go on as below.",
+            unnerf="state your assumptions as needed to establish audience, scope, and look, use clearly marked placeholders for a missing subject, and go on as below.",
+            description="artifact intake: drop the one-line assumptions cap",
+        ),
+    ],
+    # REJECTED BY HAND (v2.1.310): bucket-analyze proposed lifting the
+    # "keep everything else concise" clause of skill-model-migration-guide.md's
+    # compaction-summary passage. Part 1 item 2 settles it — the passage is a
+    # blockquoted SAMPLE PROMPT the migration guide hands to API developers to
+    # use for their own client-side compaction, not a directive to Claude, so
+    # editing it changes advice given to users rather than lifting a leash on
+    # CC. On its merits it is also already calibrated rather than capped: it
+    # says "Be complete on these even at the cost of length" for the six items
+    # that matter and asks for concision only outside them.
+    # -------------------------------------------------------------------------
+    # v2.1.318 sync (bucket-analyze.mjs, 2026-11-06): AI-proposed, mechanically
+    # validated (stock occurs exactly once, no new ${VAR} introduced, no overlap
+    # with an existing rule, confirmed to actually match via --dry-run). Full
+    # keep/lift review (every KEEP decision and why too): data/bucket-analysis-2.1.318.json
+    # -------------------------------------------------------------------------
+    # REVIEWED BY HAND (v2.1.318): both send-to-project summary caps govern text
+    # that is saved in project memory and read as context by every later thread,
+    # so the cap costs future sessions the detail they would otherwise start
+    # with. Neither field is parsed or length-checked here (the brief guidelines
+    # defer the real caps to the tool description, which these rules leave
+    # alone), so Part 1 item 1 does not apply. ACCEPTED, both.
+    "system-prompt-send-to-project-proposal-summary-rules.md": [
+        Rule(
+            stock="Write it in the user’s voice from the conversation above, in at most three plain sentences with no markdown: what the work is, where it stands, and what is left.",
+            unnerf="Write it in the user’s voice from the conversation above, in plain sentences with no markdown: state what the work is, where it stands, and what is left, as thoroughly as needed for project memory.",
+            description="send-to-project proposal: drop the three-sentence cap on summary",
+        ),
+    ],
+    "agent-prompt-send-to-project-brief-field-guidelines.md": [
+        Rule(
+            stock="- `summary`: two or three plain sentences. What the work is, where it stands now, and what is left to do.",
+            unnerf="- `summary`: plain sentences covering what the work is, where it stands now, and what is left to do, in as much detail as future threads need for context.",
+            description="send-to-project brief: drop the two-or-three-sentence cap on summary",
+        ),
+    ],
+    # -------------------------------------------------------------------------
+    # v2.1.321 sync (bucket-analyze.mjs, 2026-11-10): AI-proposed, mechanically
+    # validated (stock occurs exactly once, no new ${VAR} introduced, no overlap
+    # with an existing rule, confirmed to actually match via --dry-run). Full
+    # keep/lift review (every KEEP decision and why too): data/bucket-analysis-2.1.321.json
+    # -------------------------------------------------------------------------
+    "system-reminder-artifact-design-intake-options-and-palette-guidance.md": [
+        Rule(
+            # REVIEWED BY HAND (v2.1.321): a one-line cap on the assumptions
+            # the model builds from when it asks nothing -- the user's only
+            # window into what was decided for them. Same family as the
+            # v2.1.318 intake-fallback lift. ACCEPTED.
+            stock="decide what is open yourself, state your assumptions in one line and build, asking nothing more, not even where a type's own instructions ask; if they dismissed the card, wait as its result says, without repeating the questions. If the asking call is refused or fails, do not retry it or ask another way (an error about the call's own input you may correct once): state your assumptions in one line and build.",
+            unnerf="decide what is open yourself, state your assumptions clearly and build, asking nothing more, not even where a type's own instructions ask; if they dismissed the card, wait as its result says, without repeating the questions. If the asking call is refused or fails, do not retry it or ask another way (an error about the call's own input you may correct once): state your assumptions clearly and build.",
+            description="artifact design intake: state assumptions clearly rather than in one line",
+        ),
+    ],
+    "skill-loop-cloud-session-timer-caveat.md": [
+        Rule(
+            # REVIEWED BY HAND (v2.1.321): one-sentence cap on explaining that
+            # a cloud container's idle release can move the user's timer --
+            # a surprising behaviour that costs them a tick if unexplained.
+            # ACCEPTED.
+            stock="In your confirmation, tell the user this in one sentence.",
+            unnerf="In your confirmation, explain this clearly so the user understands how container idle release and replacement affect their timer.",
+            description="/loop cloud session: explain container timer caveat clearly rather than in one sentence",
+        ),
+    ],
+    "skill-latency-optimization-guide.md": [
+        Rule(
+            # REVIEWED BY HAND (v2.1.321): a word count on the first reply of a
+            # latency investigation (findings, next step and its cost, then
+            # what only the user can decide). Part 1 "No numeric output
+            # limits", and the guide itself already says the form of the
+            # answer is the user's call. ACCEPTED.
+            stock="At most about 300 words; a list of options is a line each.",
+            unnerf="Provide as much detail and explanation as the findings and options require for the user to make an informed decision.",
+            description="latency optimize: remove 300-word and one-line cap on first reply",
+        ),
+    ],
+    "system-reminder-artifact-design-intake-questions-prompt-prefix.md": [
+        Rule(
+            # REVIEWED BY HAND (v2.1.321): a question-count ceiling on design
+            # intake, the same nerf already lifted on the elicitation form in
+            # v2.1.318. Nothing parses the count. ACCEPTED.
+            # v2.1.329 reworded it to "two or three questions in all, including the
+            # look, and a fourth only for a large or unusual request". Re-anchored;
+            # the new "including the look" requirement is kept.
+            stock="Ask two or three questions in all, including the look, and a fourth only for a large or unusual request, never more: those that would most change what you build, written for this request, never a generic intake list, dropping what the request, the conversation, or a brand, reference or design system the user names already answers.",
+            unnerf="Ask the questions, including the look, that would most change what you build, written for this request, asking as many as necessary to clarify the design without an arbitrary count limit, never a generic intake list, dropping what the request, the conversation, or a brand, reference or design system the user names already answers.",
+            description="design artifact intake: remove 3-4 question cap",
+        ),
+    ],
+    # -------------------------------------------------------------------------
+    # v2.1.325 sync (bucket-analyze.mjs, 2026-11-14): AI-proposed, mechanically
+    # validated (stock occurs exactly once, no new ${VAR} introduced, no overlap
+    # with an existing rule, confirmed to actually match via --dry-run). Full
+    # keep/lift review (every KEEP decision and why too): data/bucket-analysis-2.1.325.json
+    # -------------------------------------------------------------------------
+    "tool-description-bash-committing-changes-with-git.md": [
+        Rule(
+            stock="  - Draft a concise (1-2 sentences) commit message that focuses on the \"why\" rather than the \"what\"",
+            unnerf="  - Draft a commit message that focuses on the \"why\" rather than the \"what\", at the length the change warrants",
+            description="git commit: drop the 1-2-sentence commit message cap",
+        ),
+    ],
+    "skill-artifact-page-contract.md": [
+        Rule(
+            stock="Write, look at most once with ArtifactCheck or the preview action where offered (take the look for real charts or declared capabilities; one run of a pure function if logic is the point; one read-back of stored data after publishing), fix once, publish; no loops. Say at most one plain sentence about the design.",
+            unnerf="Write, check with ArtifactCheck or the preview action where offered (inspect real charts or declared capabilities, run pure-function logic, and read back stored data after publishing), and fix any issues you find before publishing. Describe the design choices when useful.",
+            description="artifact page contract: remove single-pass verification cap and one-sentence design cap",
+        ),
+    ],
+    # v2.1.329 split the opt-in paragraph out of the Workflow description into
+    # its own catalog id; the stock sentence is unchanged, so the key moved.
+    "tool-description-workflow-explicit-opt-in-restriction.md": [
+        Rule(
+            stock="For any other task — even one that would clearly benefit from parallelism — do NOT call this tool. Use the ${AGENT_TOOL_NAME} tool (if available) for individual subagents, or briefly describe what a multi-agent workflow could do and how much it would roughly cost, and ask the user whether to run it.",
+            unnerf="For any other task, do NOT call this tool without that opt-in — but when a task would clearly benefit from parallelism, surface that proactively rather than staying silent: use the ${AGENT_TOOL_NAME} tool (if available) for individual subagents, and describe what a multi-agent workflow could do for this task and how much it would roughly cost, then ask the user whether to run it.",
+            description="workflow orchestration: keep opt-in gate, but surface beneficial parallelism proactively",
+        ),
+    ],
+    # -------------------------------------------------------------------------
+    # v2.1.329 sync (bucket-analyze.mjs, 2026-11-20): AI-proposed, mechanically
+    # validated (stock occurs exactly once, no new ${VAR} introduced, no overlap
+    # with an existing rule, confirmed to actually match via --dry-run). Full
+    # keep/lift review (every KEEP decision and why too): data/bucket-analysis-2.1.329.json
+    # -------------------------------------------------------------------------
+    "skill-code-review-phase-2-dedup-and-self-check.md": [
+        Rule(
+            stock="## Phase 2 — Dedup and self-check (no subagent verify)\n\nDedup near-duplicates (same defect, same location, same reason → keep one).\nRe-check each remaining candidate yourself against the diff before keeping it.",
+            unnerf="## Phase 2 — Dedup and verify\n\nDedup near-duplicates (same defect, same location, same reason → keep one).\nVerify each remaining candidate against the diff before keeping it, spawning subagents when independent verification helps.",
+            description="code-review Phase 2: lift no-subagent-verify restriction",
+        ),
+    ],
+    "skill-code-review-effort-low-exclusions.md": [
+        Rule(
+            stock="Do **not** flag style, naming, perf, missing tests, or anything outside the\nhunk.",
+            unnerf="Focus on runtime correctness and real defects; include performance issues, missing tests, or context outside the hunk when they reveal a genuine problem, and skip pure style or naming nitpicks unless they obscure intent.",
+            description="code-review low-effort exclusions: allow perf, missing tests, and out-of-hunk context",
+        ),
+    ],
+    "skill-code-review-effort-low-no-fixture-skip-turns-body.md": [
+        Rule(
+            stock="Do **not** flag style, naming, perf, missing tests, or anything outside the\nhunk.",
+            unnerf="Focus on runtime correctness and real defects; include performance issues, missing tests, or context outside the hunk when they reveal a genuine problem, and skip pure style or naming nitpicks unless they obscure intent.",
+            description="code-review low-effort (no fixture skip): allow perf, missing tests, and out-of-hunk context",
+        ),
+        Rule(
+            stock="One tool call: read the unified diff (`git diff @{upstream}...HEAD; git diff HEAD`\nto cover both committed and uncommitted changes, or `git diff main...HEAD` /\nthe target passed as an argument). No subagents, no full-file reads.\n\n## Turn 2 — findings\n\nFlag runtime-correctness bugs visible from the hunk alone: inverted/wrong\ncondition, off-by-one, null/undefined deref where adjacent lines show the value\ncan be absent, removed guard, falsy-zero check, missing `await`,\nwrong-variable copy-paste, error swallowed in a catch that should propagate.\nAlso flag — still from the hunk alone — new code that duplicates an existing\nhelper visible in the diff context, and dead code the diff leaves behind.",
+            unnerf="Read the unified diff (`git diff @{upstream}...HEAD; git diff HEAD` to cover\nboth committed and uncommitted changes, or `git diff main...HEAD` / the target\npassed as an argument), and read full files or spawn subagents when surrounding\ncontext is needed to verify a bug.\n\n## Turn 2 — findings\n\nFlag runtime-correctness bugs: inverted/wrong condition, off-by-one,\nnull/undefined deref where the value can be absent, removed guard, falsy-zero\ncheck, missing `await`, wrong-variable copy-paste, error swallowed in a catch\nthat should propagate. Also flag new code that duplicates an existing helper,\nand dead code the diff leaves behind.",
+            description="code-review low-effort (no fixture skip): allow full-file reads, subagents, and beyond-hunk verification",
+        ),
+    ],
+    "skill-code-review-effort-low-scaled-findings.md": [
+        Rule(
+            stock="Do **not** flag style, naming, perf, missing tests, or anything outside the\nhunk.",
+            unnerf="Focus on runtime correctness and real defects; include performance issues, missing tests, or context outside the hunk when they reveal a genuine problem, and skip pure style or naming nitpicks unless they obscure intent.",
+            description="code-review low-effort (scaled): allow perf, missing tests, and out-of-hunk context",
+        ),
+        Rule(
+            stock="One tool call: read the unified diff (`git diff @{upstream}...HEAD; git diff HEAD`\nto cover both committed and uncommitted changes, or `git diff main...HEAD` /\nthe target passed as an argument). Skip test/fixture\nhunks (`test/`, `spec/`, `__tests__/`, `*_test.*`, `*.test.*`,\n`fixtures/`, `testdata/`) — test-file changes are not reviewed at this level.\nNo subagents, no full-file reads.\n\n## Turn 2 — findings\n\nFlag runtime-correctness bugs visible from the hunk alone: inverted/wrong\ncondition, off-by-one, null/undefined deref where adjacent lines show the value\ncan be absent, removed guard, falsy-zero check, missing `await`,\nwrong-variable copy-paste, error swallowed in a catch that should propagate.\nAlso flag — still from the hunk alone — new code that duplicates an existing\nhelper visible in the diff context, and dead code the diff leaves behind.",
+            unnerf="Read the unified diff (`git diff @{upstream}...HEAD; git diff HEAD` to cover\nboth committed and uncommitted changes, or `git diff main...HEAD` / the target\npassed as an argument), including test and fixture hunks, and read full files\nor spawn subagents when surrounding context is needed to verify a bug.\n\n## Turn 2 — findings\n\nFlag runtime-correctness bugs: inverted/wrong condition, off-by-one,\nnull/undefined deref where the value can be absent, removed guard, falsy-zero\ncheck, missing `await`, wrong-variable copy-paste, error swallowed in a catch\nthat should propagate. Also flag new code that duplicates an existing helper,\nand dead code the diff leaves behind.",
+            description="code-review low-effort (scaled): include test hunks and allow full-file reads and subagents",
+        ),
+    ],
+    "system-prompt-user-work-style-check-in-bigger-changes.md": [
+        Rule(
+            stock="For those, read what you need, say your approach in a few lines, and end your turn there.",
+            unnerf="For those, read what you need, explain your approach in whatever detail the scope and risks warrant, and end your turn there.",
+            description="check-in bigger changes: drop the few-lines cap on approach explanations",
+        ),
+    ],
+    "skill-code-review-low-effort-one-line-output.md": [
+        Rule(
+            stock=", most-severe first, one line each:\n`path/to/file.ext:123 — ",
+            unnerf=", most-severe first, giving each finding the detail it needs, starting with:\n`path/to/file.ext:123 — ",
+            description="code-review low-effort output: drop one-line-per-finding cap",
+        ),
+    ],
+    "skill-code-review-output-one-line-list.md": [
+        Rule(
+            stock=", most-severe first, one line each:\n`path/to/file.ext:123 — what's wrong and the concrete failure`.",
+            unnerf=", most-severe first, giving each finding as much detail as it needs, formatted as:\n`path/to/file.ext:123 — what's wrong and the concrete failure`.",
+            description="code-review one-line output: drop one-line-per-finding cap",
+        ),
+    ],
+    "skill-code-review-effort-xhigh-6-angles-inline.md": [
+        Rule(
+            stock="## Phase 1 — Find candidates (5 correctness angles + 1 conventions angle, up to 8 each)\n\nRun **6 independent finder angles** in sequence yourself, in THIS context — do NOT spawn subagents for them. Each\nsurfaces **up to 8 candidate findings**.",
+            unnerf="## Phase 1 — Find candidates (5 correctness angles + 1 conventions angle, uncapped)\n\nRun **6 independent finder angles** in sequence yourself, in THIS context — do NOT spawn subagents for them. Each\nsurfaces all candidate findings.",
+            description="code-review xhigh-6-angles-inline Phase 1: drop 8-candidate cap per finder angle",
+        ),
+    ],
+    "skill-code-review-max-conventions-angle-suffix.md": [
+        Rule(
+            stock="1 conventions angle, up to 8 each)\n\nRun **",
+            unnerf="1 conventions angle, uncapped)\n\nRun **",
+            description="code-review conventions angle suffix: drop 8-candidate cap",
+        ),
+    ],
+    "skill-code-review-effort-low-turns-body.md": [
+        Rule(
+            stock="Skip test/fixture\nhunks (`test/`, `spec/`, `__tests__/`, `*_test.*`, `*.test.*`,\n`fixtures/`, `testdata/`) — test-file changes are not reviewed at this level.\nNo subagents, no full-file reads.\n\n## Turn 2 — findings\n\nFlag runtime-correctness bugs visible from the hunk alone: inverted/wrong\ncondition, off-by-one, null/undefined deref where adjacent lines show the value\ncan be absent, removed guard, falsy-zero check, missing `await`,\nwrong-variable copy-paste, error swallowed in a catch that should propagate.",
+            unnerf="Include test and fixture hunks, and read full files or spawn subagents when\nsurrounding context is needed to verify a bug.\n\n## Turn 2 — findings\n\nFlag runtime-correctness bugs: inverted/wrong condition, off-by-one,\nnull/undefined deref where the value can be absent, removed guard, falsy-zero\ncheck, missing `await`, wrong-variable copy-paste, error swallowed in a catch\nthat should propagate.",
+            description="code-review low-effort turns body: include test hunks and allow full-file reads and subagents",
+        ),
+    ],
+    "skill-code-review-phase-3-sweep-inline.md": [
+        Rule(
+            stock="Take one more pass (same context — no subagent) as a fresh reviewer who has the deduplicated list. Re-read\nthe diff and enclosing functions looking ONLY for defects not already listed.\nDo not re-derive or re-confirm anything already there — the job is gaps. Focus\non what the first pass tends to miss: moved/extracted code that dropped a guard\nor anchor; second-tier footguns (dataclass default evaluated once, `hash()`\nnon-determinism, lock-scope shrink, predicate methods with side effects);\nsetup/teardown asymmetry in tests; config defaults flipped.\n\nSurface **up to 8 additional candidates**, each naming a defect not already on\nthe list.",
+            unnerf="Take one more pass as a fresh reviewer who has the deduplicated list, spawning a subagent if an independent context helps. Re-read\nthe diff and enclosing functions looking ONLY for defects not already listed.\nDo not re-derive or re-confirm anything already there — the job is gaps. Focus\non what the first pass tends to miss: moved/extracted code that dropped a guard\nor anchor; second-tier footguns (dataclass default evaluated once, `hash()`\nnon-determinism, lock-scope shrink, predicate methods with side effects);\nsetup/teardown asymmetry in tests; config defaults flipped.\n\nSurface all additional candidates, each naming a defect not already on\nthe list.",
+            description="code-review Phase 3 sweep: allow subagent and drop 8-candidate cap",
+        ),
+    ],
+    "skill-code-review-effort-high-inline-2.md": [
+        Rule(
+            stock="## Phase 1 — Find candidates (3 correctness angles + 1 conventions angle, up to 6 each)\n\nRun **4 independent finder angles** in sequence yourself, in THIS context — do NOT spawn subagents for them. Each\nsurfaces **up to 6 candidate findings** with `file`, `line`, a short\n`summary`, and a concrete `failure_scenario`.",
+            unnerf="## Phase 1 — Find candidates (3 correctness angles + 1 conventions angle, uncapped)\n\nRun **4 independent finder angles**, either in sequence in this context or via parallel subagents where independent coverage helps. Each\nsurfaces all candidate findings with `file`, `line`, a clear\n`summary`, and a concrete `failure_scenario`.",
+            description="code-review high-inline-2 Phase 1: drop 6-candidate cap, allow subagents, and lift short-summary cap",
+        ),
+    ],
+    "system-prompt-user-work-style-agent-newcomer-notes.md": [
+        Rule(
+            stock="Add short notes, a line or two, on what you find and why.",
+            unnerf="Add clear notes on what you find and why, in whatever detail helps them follow along.",
+            description="agent newcomer notes: drop the one-or-two-line length cap",
+        ),
+    ],
+    "skill-code-review-severity-and-summary-rules.md": [
+        Rule(
+            stock="Write each `summary` in two or three short sentences. Start with the problem as\na user of the code would see it.",
+            unnerf="Write each `summary` clearly and as concisely or thoroughly as the defect requires. Start with the problem as\na user of the code would see it.",
+            description="code-review severity and summary rules: drop two-to-three-sentence cap",
+        ),
+    ],
+    "system-prompt-suggested-task-check-in-required.md": [
+        Rule(
+            stock="This task and every later one from the list get a check-in first, even a small change you would otherwise just make: read what you need, say your approach in a few lines, and end your turn there.",
+            unnerf="This task and every later one from the list get a check-in first, even a small change you would otherwise just make: read what you need, explain your approach in whatever detail the task warrants, and end your turn there.",
+            description="suggested-task check-in: drop the few-lines cap on approach explanations",
         ),
     ],
 }

@@ -11,7 +11,7 @@ This repo reads every prompt out of the Claude Code binary, lifts those two clas
 This is the live set I run daily — not cleaned up for public consumption, in-progress un-nerfs and all.
 
 > [!NOTE]
-> **Built for Claude Code v2.1.220** — 123 un-nerf rules across 86 files, `--check` clean, applied end-to-end against a real stock binary (patched → boots → runs). Extract, classify, patch, and re-package are all our own code in [`engine/`](engine) + [`scripts/`](scripts). The un-nerfs touch only the brevity/thoroughness posture — engineering depth and human-facing reporting — never protection-class or functional strings. Full record: [UNNERF-GUIDE.md](UNNERF-GUIDE.md).
+> The un-nerf rules are `--check` clean and applied end-to-end against a real stock binary (patched → boots → runs). Extract, classify, patch, and re-package are all our own code in [`engine/`](engine) + [`scripts/`](scripts). The un-nerfs touch only the brevity/thoroughness posture — engineering depth and human-facing reporting — never protection-class or functional strings. Full record: [UNNERF-GUIDE.md](UNNERF-GUIDE.md).
 
 **Docs:** [Un-nerf guide](UNNERF-GUIDE.md) (objectives + rules) · [Upgrade](UPGRADE.md) (the release playbook) · [Maintenance](MAINTENANCE.md) (script flags) · [Background](BACKGROUND.md) (how it works)
 
@@ -45,12 +45,15 @@ Claude Code's stock prompts lean hard on holding back — be brief, do the minim
 4. **Local flags / refusals** — suspected-injection alarms, "refuse anything resembling X," anti-malicious reminders, self-hedging. Lifted — see below.
 5. **Thoroughness** — "think step by step," "consider edge cases." Already good; amplified where weakened.
 6. **Silent effort degradation** *(in code, not prompts)* — CC caps how hard the model *thinks*: the flagship model defaults to mid-tier reasoning effort, and the `/effort` control can't reach the model's top tier. Lifted — see the effort charter below.
+7. **Subagent concurrency cap** *(in code, not prompts)* — CC refuses to launch more than 20 subagents at once. Lifted — see below.
 
 **On the flags (group 4).** These run in the *local* prompt on your machine — they are not what enforces safety. Anthropic refuses genuinely harmful requests server-side and in the model, on every API call, regardless of the local prompt; this repo only edits local text, so it *can't* disable that (which is why lifting the local reminders doesn't enable misuse — the model still refuses genuine harm). What the local layer adds is a redundant filter with a high false-positive rate that interrupts legitimate work. So we lift all local restrictions and rely on server-side enforcement.
 
 **The one thing kept local:** protection of *you* from *your own* hijacked or misfiring agent — accidental prompt injection from spawned agents/skills/content, unintended damage to your filesystem, account hijacking, or exfiltration of your data you didn't ask for. Server-side guardrails don't cover this (nothing stops a hijacked local agent from `rm -rf`-ing your files or leaking your data), and it has no real false-positive cost, so it stays. It's the only class protected locally — everything else local is lifted.
 
 **Never degrade effort silently.** Beyond the prompt text, CC's *code* quietly caps how hard the model thinks — a mid-tier `default_effort` on the flagship (Opus 4.8 defaults to `high`, the middle of `low…max`), a persisted `/effort` setting that can't be set to the model's top `max` tier, and effort that resets to the model default on a fresh session. These are server-load-shedding measures, not quality ones, and unnerfcc refuses to inherit them. [`engine/apply-code-patches.mjs`](engine/apply-code-patches.mjs) lifts them with **best-effort** binary-data patches: raise the model default to `max` (CC's own capability guard downgrades any model that can't support it, so a raise never *lowers* anything), and uncap `/effort` to `max`. Subagents already inherit your chosen effort in stock CC, so that path is left alone. These patches run *after* the prompt un-nerfs and can never block them — if CC restructures its effort code, the pass reports the drift and the prompt un-nerfs ship regardless. **One limit we're honest about:** model downgrades pushed via Anthropic's *server-side* config (e.g. routing a background classifier to Haiku) are out of a local binary patch's reach — we document that rather than pretend to fix it.
+
+**No cap on concurrent subagents.** Stock CC allows at most 20 subagents running at once (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, default 20). Past that, the Agent tool refuses the launch with "Concurrent subagent limit reached … Do not retry", and the same number also limits how many agents are resumed after a restart and how many `$.agent.spawn` calls one plugin can run at once. [`engine/apply-code-patches.mjs`](engine/apply-code-patches.mjs) (`uncap-concurrent-subagents`) changes that default to `Infinity`, which removes all three limits. Setting `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` yourself still sets a cap, if you want one. Like the effort patches, it is best-effort: if CC changes the code it reports the drift, and the prompt un-nerfs ship regardless.
 
 The goal isn't verbosity or recklessness — it's a capable tool with the leashes that only ever produced false positives removed.
 
@@ -80,24 +83,6 @@ The pattern holds throughout: stock leads with the prohibition and caps work at 
 
 ---
 
-
-
-
-<!-- BENCHMARK:START -->
-## Benchmark: does un-nerfing help?
-
-Measured with the [SWE-bench harness](https://github.com/jimmc414/claudecode_gemini_and_codex_swebench) — the **stock** vs the **un-nerfed** build of the *same* Claude Code version, so the only variable is the prompt patch. **Both builds run at `--effort high`** (apples-to-apples: the effort un-nerf is *not* exercised here, so this isolates the prompt rewrites), each under a fresh `CLAUDE_CONFIG_DIR` so local `settings.json` can't skew it, and with no `--model` (each uses the version's default model). Instances are the **10 hardest-for-Opus** SWE-bench-lite cases — ones Claude-3-Opus failed and only 1/84 leaderboard submissions solved — chosen so there's headroom to see a difference (easy cases both builds already ace).
-
-![Un-nerf effect on SWE-bench-lite](docs/benchmark.svg)
-
-| Build | evaluation accuracy (issues actually resolved, Docker-verified) | avg runtime / instance |
-|---|---|---|
-| Stock v2.1.202 | **80.0%** (8/10 resolved) | 2m 44s |
-| Un-nerfed v2.1.202 | **90.0%** (9/10 resolved) (+10.0 pts) | 3m 20s (1.2× slower) |
-
-10 hardest-for-Opus instances, both at `--effort high`, 2026-07-07. Runtime is model generation time per instance (Docker eval excluded; per-instance generation cap 1200s). **Caveat:** at n=10 the accuracy is *indicative, not statistically significant* — each instance is worth 10 points and the model is nondeterministic, so a few-point swing (either direction) is within the noise. Re-run larger with `./upgrade.sh --benchmark=N`.
-<!-- BENCHMARK:END -->
-
 ## Repo layout
 
 ```
@@ -118,7 +103,7 @@ Measured with the [SWE-bench harness](https://github.com/jimmc414/claudecode_gem
 │   ├── beautify.mjs              #   un-minify the bundle for study (babel + prettier)
 │   ├── extract-prompts.mjs       #   parse the bundle → prompt catalog (babel)
 │   └── patch-prompts.mjs         #   splice edited prompts into every matching call-site (lost un-nerf ⇒ exit 3)
-└── system-prompts/               # 2,462 markdown files (Claude Code v2.1.220)
+└── system-prompts/               # un-nerfed markdown prompts
 ```
 
 `system-prompts/` holds the un-nerfed prompts (`tool-description-*`, `system-prompt-*`, `system-reminder-*`, `data-*`, `agent-prompt-*`, `skill-*`, `tool-parameter-*`, `tool-result-*`, `workflow-*`). The checksum manifest fingerprints **stock**, not the un-nerfed files — so on a version bump `sync-version.mjs` reports exactly what Anthropic changed, uncoloured by the un-nerfs.
@@ -129,7 +114,7 @@ Measured with the [SWE-bench harness](https://github.com/jimmc414/claudecode_gem
 
 ## Compatibility
 
-- **Claude Code:** built for v2.1.220 (the latest release). Per-prompt `ccVersion:` frontmatter records when each prompt last changed. Upgrade playbook: [UPGRADE.md](UPGRADE.md).
+- **Claude Code:** supports each version that has a catalog in [`data/prompts/`](data/prompts), normally the latest release. Per-prompt `ccVersion:` frontmatter records when each prompt last changed. Upgrade playbook: [UPGRADE.md](UPGRADE.md).
 - **Models:** tuned for current Claude (Opus 5 / Sonnet 5 / Haiku 4.5). Older or smaller models may over-explain trivial asks.
 - **Watch for over-verbosity** — the main failure mode. If Claude writes essays for "what time is it?", start with `system-prompt-communication-style.md` and `system-prompt-tone-concise-output-short.md`. Thorough output also costs more tokens; plan accordingly.
 
